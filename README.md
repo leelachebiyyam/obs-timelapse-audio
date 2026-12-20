@@ -13,6 +13,41 @@ Fork of [Udo/obs-timelapse](https://github.com/Udo/obs-timelapse) (GPL-2.0), whi
 
 Speed = `capture interval × playback FPS`. At 30 FPS: `0.1 s → 3×`, `0.2 s → 6×`, `0.33 s → 10×`.
 
+## Platforms
+
+The plugin uses the same Qt button, capture pipeline, and audio processing on
+Linux, Windows x64, and macOS. The GitHub Actions workflow is configured to build and test all three;
+download the platform artifact from a successful **Build and test** workflow run.
+These builds use the OBS dependency versions in `buildspec.json` on Windows/macOS
+and the system OBS libraries on Linux. Match the plugin to your OBS runtime.
+
+## Install (Linux / Omarchy)
+
+For a native OBS installation (including Omarchy's Arch package), extract
+`obs-timelapse-linux-x86_64.tar.gz` into:
+
+```text
+~/.config/obs-studio/plugins/
+```
+
+The resulting path must be
+`~/.config/obs-studio/plugins/obs-timelapse/bin/64bit/obs-timelapse.so`.
+Restart OBS. Linux binaries depend on the distribution's OBS, Qt, and FFmpeg;
+build locally on Omarchy rather than copying an Ubuntu binary. Flatpak OBS needs
+a plugin built for its runtime and is not covered by these native packages.
+
+## Install (Windows x64)
+
+Close OBS and copy the artifact's `obs-timelapse` folder into:
+
+```text
+C:\ProgramData\obs-studio\plugins\
+```
+
+It should contain `bin/64bit/obs-timelapse.dll` and `data/locale/en-US.ini`.
+Restart OBS. Use the DLL with a compatible OBS installation; do not copy SDK
+FFmpeg or Qt DLLs into OBS's folders.
+
 ## Install (macOS)
 
 1. Close OBS.
@@ -43,11 +78,24 @@ Output folder after a run contains only the movie:
 2026-11-16_02-10-25.mkv
 ```
 
-While recording you'll see `...mkv.partial` (and short-lived scratch files when audio is on) — they disappear on Stop. Session metadata goes to `~/Library/Application Support/obs-studio/plugin_config/obs-timelapse/sessions/`, never into the output folder.
+While recording you'll see `...mkv.partial` (and short-lived scratch files when audio is on) — they disappear on Stop. Session metadata goes to OBS’s configuration directory under `plugin_config/obs-timelapse/sessions/`.
 
 PNG mode instead writes a folder of lossless frames for manual stitching.
 
 ## Build
+
+On Omarchy / Arch, install development dependencies with
+`omarchy pkg add cmake make gcc obs-studio qt6-base ffmpeg simde`, then:
+
+```sh
+cmake --preset linux
+cmake --build --preset linux --parallel 2
+ctest --test-dir build_linux --output-on-failure
+bash build-aux/package-linux.sh
+```
+
+Extract the resulting archive from `release/` into the Linux plugin folder above.
+
 
 macOS, against the OBS you already have installed:
 

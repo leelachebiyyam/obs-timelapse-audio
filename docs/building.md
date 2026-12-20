@@ -2,9 +2,25 @@
 
 ## Toolchain
 
-CMake 3.28+, C++17, Qt 6, libobs/obs-frontend-api, and FFmpeg (`avcodec`, `avformat`, `avutil`, `swscale`). `buildspec.json` pins the official OBS dependency archives used by the Windows and macOS presets.
+CMake 3.28+, C++17, Qt 6, libobs/obs-frontend-api, and FFmpeg (`avcodec`, `avfilter`, `avformat`, `avutil`, `swresample`, `swscale`). `buildspec.json` pins the official OBS dependency archives used by the Windows and macOS presets.
 
 Windows and macOS link against the same FFmpeg runtime family that ships with OBS.
+
+## Omarchy / Arch Linux (native OBS)
+
+```sh
+omarchy pkg add cmake make gcc obs-studio qt6-base ffmpeg simde
+cmake --preset linux
+cmake --build --preset linux --parallel 2
+ctest --test-dir build_linux --output-on-failure
+bash build-aux/package-linux.sh
+mkdir -p ~/.config/obs-studio/plugins
+tar -xzf release/obs-timelapse-linux-x86_64.tar.gz -C ~/.config/obs-studio/plugins
+```
+
+Restart OBS and use its Controls button or Tools menu. This preset uses system
+libraries and Make, without Debian-specific library directories or packaging.
+Rebuild when a major OBS, Qt, or FFmpeg upgrade changes the runtime ABI.
 
 ## Linux x86_64
 
@@ -14,6 +30,9 @@ Install Ninja, CMake 3.28+, a C++17 compiler, OBS development files, Qt 6, FFmpe
 libobs-dev
 qt6-base-dev
 libavcodec-dev
+libavfilter-dev
+libswresample-dev
+libsimde-dev
 libavformat-dev
 libavutil-dev
 libswscale-dev
