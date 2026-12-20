@@ -59,7 +59,7 @@ int main(int argc, char **argv)
 	expect(formatDuration(3720.0) == QStringLiteral("1 h 2 min"), "hour durations should split into h/min");
 	expect(formatDuration(-5.0) == QStringLiteral("0.0 s"), "negative durations should clamp to zero");
 
-	const QDateTime timestamp(QDate(2026, 7, 17), QTime(12, 34, 56), QTimeZone::UTC);
+	const QDateTime timestamp(QDate(2026, 7, 17), QTime(12, 34, 56), QTimeZone("UTC"));
 	expect(makeSessionName(QStringLiteral("Demo"), timestamp) == QStringLiteral("2026-07-17_12-34-56-Demo"),
 	       "session name should combine UTC timestamp and prefix");
 	expect(makeSessionName(QString(), timestamp) == QStringLiteral("2026-07-17_12-34-56"),
