@@ -85,6 +85,20 @@ if(BUILD_TESTING)
             FFmpeg::swresample
             FFmpeg::swscale
   )
+  if(APPLE)
+    # Tests run outside OBS.app, so they need the SDK's framework paths.
+    set(_test_runpaths "${CMAKE_CURRENT_SOURCE_DIR}/.deps/Frameworks")
+    foreach(_prefix IN LISTS CMAKE_PREFIX_PATH)
+      list(APPEND _test_runpaths "${_prefix}/lib" "${_prefix}/Frameworks")
+    endforeach()
+    list(JOIN _test_runpaths " " _test_runpaths)
+    set_target_properties(
+      obs-timelapse-core-tests
+      PROPERTIES XCODE_ATTRIBUTE_LD_RUNPATH_SEARCH_PATHS "${_test_runpaths}"
+                 XCODE_ATTRIBUTE_ENABLE_HARDENED_RUNTIME NO
+                 XCODE_ATTRIBUTE_ENABLE_HARDENED_RUNTIME[variant=RelWithDebInfo] NO
+    )
+  endif()
   add_test(NAME obs-timelapse-core-tests COMMAND obs-timelapse-core-tests)
 endif()
 
