@@ -1,7 +1,7 @@
 name: Build and test
 on:
   push:
-  pull_request:
+    branches: [main, cross-platform-support]
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,7 +17,7 @@ jobs:
           - os: windows-2022
             preset: windows-x64
             build: build_x64
-          - os: macos-14
+          - os: macos-15
             preset: macos
             build: build_macos
     runs-on: ${{ matrix.os }}
