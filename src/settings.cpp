@@ -63,7 +63,12 @@ QString defaultOutputDirectory()
 
 config_t *userConfig()
 {
+#if LIBOBS_API_MAJOR_VER >= 31
 	return obs_frontend_get_user_config();
+#else
+	// Before OBS 31, user settings lived in the global configuration.
+	return obs_frontend_get_global_config();
+#endif
 }
 
 } // namespace
