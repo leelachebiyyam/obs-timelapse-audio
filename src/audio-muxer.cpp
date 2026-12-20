@@ -101,16 +101,6 @@ struct PacketHandle {
 	}
 };
 
-struct ScopedFile {
-	std::FILE *file = nullptr;
-
-	~ScopedFile()
-	{
-		if (file)
-			std::fclose(file);
-	}
-};
-
 QString sampleFormatName(AVSampleFormat format)
 {
 	const char *name = av_get_sample_fmt_name(format);
@@ -225,19 +215,13 @@ bool muxTimelapseAudio(const QString &videoPath, const QString &pcmPath, const Q
 		return false;
 	}
 
-	ScopedFile pcm;
-	const QByteArray pcmEncoded = pcmPath.toUtf8();
-	pcm.file = std::fopen(pcmEncoded.constData(), "rb");
-	if (!pcm.file) {
+	QFile pcm(pcmPath);
+	if (!pcm.open(QIODevice::ReadOnly)) {
 		error = QStringLiteral("Could not open the captured audio: %1").arg(pcmPath);
 		return false;
 	}
-	if (std::fseek(pcm.file, 0, SEEK_END) != 0) {
-		error = QStringLiteral("Could not measure the captured audio: %1").arg(pcmPath);
-		return false;
-	}
-	const long pcmBytes = std::ftell(pcm.file);
-	std::rewind(pcm.file);
+	// QFile uses native Unicode paths and 64-bit sizes on Windows as well.
+	const qint64 pcmBytes = pcm.size();
 	if (pcmBytes <= 0) {
 		error = QStringLiteral("The captured audio is empty.");
 		return false;
@@ -536,7 +520,13 @@ bool muxTimelapseAudio(const QString &videoPath, const QString &pcmPath, const Q
 	};
 
 	while (!failed) {
-		const std::size_t read = std::fread(buffer.data(), 1, buffer.size(), pcm.file);
+		const qint64 read = pcm.read(reinterpret_cast<char *>(buffer.data()),
+					     static_cast<qint64>(buffer.size()));
+		if (read < 0) {
+			failed = true;
+			failure = QStringLiteral("Could not read the captured audio: %1").arg(pcmPath);
+			break;
+		}
 		if (read == 0)
 			break;
 		const std::size_t frames = read / bytesPerFrame;

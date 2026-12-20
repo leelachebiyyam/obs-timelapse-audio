@@ -6,6 +6,8 @@
 
 #include <media-io/audio-io.h>
 
+#include <QFile>
+
 #include <cstring>
 #include <utility>
 
@@ -50,8 +52,12 @@ bool AudioRecorder::start(const QString &path, QString &error)
 		return false;
 	}
 
-	const QByteArray encodedPath = path.toUtf8();
+	#ifdef _WIN32
+	file_ = _wfopen(reinterpret_cast<const wchar_t *>(path.utf16()), L"wb");
+#else
+	const QByteArray encodedPath = QFile::encodeName(path);
 	file_ = std::fopen(encodedPath.constData(), "wb");
+#endif
 	if (!file_) {
 		error = describeOpenFailure(path);
 		return false;

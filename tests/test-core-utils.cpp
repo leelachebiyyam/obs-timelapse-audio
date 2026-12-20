@@ -151,7 +151,7 @@ int main(int argc, char **argv)
 	expect(std::abs(calculateTempoFactors(4.0).front() - 4.0) < 1.0e-9, "moderate speedups should use one filter");
 
 	{
-		QTemporaryDir mergeOutput;
+		QTemporaryDir mergeOutput(QDir::tempPath() + QString::fromUtf8("/timelapse-音声-XXXXXX"));
 		expect(mergeOutput.isValid(), "temporary audio merge directory should be available");
 
 		const QString videoPartial = mergeOutput.filePath(QStringLiteral("video.mkv.partial"));
